@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Debug English - Level 1</title>
+    
+    <!-- Стиль VS Code темной темы -->
+    <style>
+        /* ОБЩИЕ СТИЛИ */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+        
+        body {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            line-height: 1.5;
+        }
+        
+        /* КОНТЕЙНЕР ИГРЫ */
+        .game-container {
+            width: 100%;
+            max-width: 1100px;
+            background: #252526;
+            border-radius: 12px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            border: 1px solid #333;
+        }
+        
+        /* ШАПКА ИГРЫ */
+        .game-header {
+            background: #2d2d2d;
+            padding: 20px 30px;
+            border-bottom: 1px solid #3e3e3e;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .game-title {
+            color: #ffffff;
+            font-size: 22px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .game-title i {
+            color: #4ec9b0;
+        }
+        
+        .game-subtitle {
+            color: #888;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+        
+        /* ОСНОВНОЙ КОНТЕНТ */
+        .game-content {
+            display: flex;
+            min-height: 600px;
+        }
+        
+        /* БОКОВАЯ ПАНЕЛЬ */
+        .sidebar {
+            width: 250px;
+            background: #333333;
+            padding: 25px 20px;
+            border-right: 1px solid #444;
+            flex-shrink: 0;
+        }
+        
+        .file-explorer {
+            margin-bottom: 30px;
+        }
+        
+        .explorer-title {
+            color: #cccccc;
+            font-size: 13px;
+            text-transform: uppercase;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        .file-list {
+            list-style: none;
+        }
+        
+        .file-item {
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s;
+            color: #cccccc;
+        }
+        
+        .file-item:hover {
+            background: #2a2d2e;
+        }
+        
+        .file-item.active {
+            background: #2a2d2e;
+            color: #ffffff;
+            border-left: 3px solid #4ec9b0;
+        }
+        
+        .file-item i {
+            width: 16px;
+            text-align: center;
+        }
+        
+        /* ПАНЕЛЬ ПРОБЛЕМ */
+        .problems-panel {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+        }
+        
+        .problem-item {
+            background: #2a2d2e;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            border-left: 3px solid #f14c4c;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+        
+        .problem-line {
+            color: #3794ff;
+            font-weight: bold;
+        }
+        
+        /* ОСНОВНАЯ ОБЛАСТЬ */
+        .main-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+        }
+        
+        /* РЕДАКТОР КОДА */
+        .code-editor {
+            flex: 1;
+            background: #1e1e1e;
+            padding: 25px 30px;
+            overflow: auto;
+        }
+        
+        .code-block {
+            background: transparent;
+            padding: 0;
+            margin: 0;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 15px;
+            line-height: 1.7;
+            white-space: pre;
+            color: #d4d4d4;
+        }
+        
+        .comment { color: #6a9955; }
+        .keyword { color: #569cd6; }
+        .string { color: #ce9178; }
+        .number { color: #b5cea8; }
+        .function { color: #dcdcaa; }
+        .error { color: #f14c4c; background: rgba(241, 76, 76, 0.1); padding: 0 2px; border-radius: 2px; }
+        
+        /* ПАНЕЛЬ ИСПРАВЛЕНИЙ */
+        .fix-panel {
+            background: #252526;
+            padding: 25px 30px;
+            border-top: 1px solid #3e3e3e;
+        }
+        
+        .fix-title {
+            color: #cccccc;
+            font-size: 18px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .bug-item {
+            margin-bottom: 25px;
+        }
+        
+        .bug-label {
+            display: block;
+            margin-bottom: 10px;
+            color: #d4d4d4;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        .bug-select {
+            width: 100%;
+            padding: 14px 16px;
+            background: #3c3c3c;
+            color: #d4d4d4;
+            border: 2px solid #555;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='white'%3e%3cpath d='M7 10l5 5 5-5z'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 16px center;
+            background-size: 20px;
+            padding-right: 45px;
+        }
+        
+        .bug-select:focus {
+            outline: none;
+            border-color: #007acc;
+            box-shadow: 0 0 0 2px rgba(0, 122, 204, 0.3);
+        }
+        
+        /* КНОПКА DEBUG */
+        .debug-button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 6px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            margin-top: 10px;
+            transition: all 0.3s;
+            letter-spacing: 0.3px;
+        }
+        
+        .debug-button:hover {
+            background: #1177bb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(14, 99, 156, 0.4);
+        }
+        
+        .debug-button:active {
+            transform: translateY(0);
+        }
+        
+        /* ПАНЕЛЬ РЕЗУЛЬТАТА */
+        .result-panel {
+            background: #1e1e1e;
+            padding: 35px;
+            border-top: 3px solid #0e639c;
+            margin-top: 25px;
+            border-radius: 8px;
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .success-message {
+            text-align: center;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .success-icon {
+            font-size: 64px;
+            color: #73c991;
+            margin-bottom: 20px;
+            display: inline-block;
+        }
+        
+        .success-title {
+            color: #73c991;
+            font-size: 26px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .correct-code {
+            background: #2d2d2d;
+            padding: 20px;
+            border-radius: 6px;
+            margin: 20px 0;
+            text-align: left;
+            font-family: 'Consolas', monospace;
+            font-size: 15px;
+            color: #73c991;
+            border-left: 4px solid #73c991;
+            white-space: pre-wrap;
+            line-height: 1.6;
+        }
+        
+        .lesson-panel {
+            background: #2a2d2e;
+            padding: 25px;
+            border-radius: 6px;
+            margin: 25px 0;
+            text-align: left;
+        }
+        
+        .lesson-title {
+            color: #73c991;
+            font-size: 18px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .lesson-text {
+            color: #cccccc;
+            line-height: 1.7;
+            margin-bottom: 15px;
+        }
+        
+        .vocab-list {
+            margin-left: 20px;
+            color: #cccccc;
+        }
+        
+        .vocab-item {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+        
+        .next-button {
+            background: #73c991;
+            color: #1e1e1e;
+            border: none;
+            padding: 16px 35px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+        
+        .next-button:hover {
+            background: #8cd6a7;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(115, 201, 145, 0.4);
+        }
+        
+        /* СТАТУС БАР */
+        .status-bar {
+            background: #007acc;
+            padding: 12px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            font-size: 13px;
+        }
+        
+        .bug-counter {
+            background: #f14c4c;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        /* АДАПТИВНОСТЬ ДЛЯ МОБИЛЬНЫХ */
+        @media (max-width: 1024px) {
+            .game-container {
+                max-width: 95%;
+            }
+            
+            .game-content {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                padding: 20px;
+            }
+            
+            .file-list {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            
+            .file-item {
+                flex: 1;
+                min-width: 150px;
+                justify-content: center;
+            }
+            
+            .problems-panel {
+                margin-top: 20px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 10px;
+                align-items: flex-start;
+            }
+            
+            .game-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+                padding: 15px 20px;
+            }
+            
+            .game-title {
+                font-size: 19px;
+            }
+            
+            .code-editor {
+                padding: 20px;
+            }
+            
+            .code-block {
+                font-size: 14px;
+            }
+            
+            .fix-panel {
+                padding: 20px;
+            }
+            
+            .bug-select {
+                padding: 16px;
+                font-size: 16px;
+            }
+            
+            .debug-button {
+                padding: 20px;
+                font-size: 18px;
+            }
+            
+            .result-panel {
+                padding: 25px 20px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .game-container {
+                border-radius: 8px;
+            }
+            
+            .file-list {
+                flex-direction: column;
+            }
+            
+            .file-item {
+                min-width: 100%;
+            }
+            
+            .code-block {
+                font-size: 13px;
+                line-height: 1.6;
+            }
+            
+            .bug-label {
+                font-size: 14px;
+            }
+            
+            .success-title {
+                font-size: 22px;
+            }
+            
+            .next-button {
+                width: 100%;
+                padding: 18px;
+            }
+        }
+    </style>
+    
+    <!-- Font Awesome для иконок -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- ОСНОВНОЙ КОНТЕЙНЕР ИГРЫ -->
+    <div class="game-container">
+        
+        <!-- ШАПКА ИГРЫ -->
+        <div class="game-header">
+            <div>
+                <div class="game-title">
+                    <i class="fas fa-code"></i>
+                    Debug Your English - Level 1
+                </div>
+                <div class="game-subtitle">
+                    Fix bugs in JavaScript code while learning English for programmers
+                </div>
+            </div>
+            <div class="bug-counter" id="bug-counter">
+                <i class="fas fa-bug"></i>
+                <span id="bug-count">2</span> bugs remaining
+            </div>
+        </div>
+        
+        <!-- ОСНОВНОЕ СОДЕРЖИМОЕ -->
+        <div class="game-content">
+            
+            <!-- БОКОВАЯ ПАНЕЛЬ -->
+            <div class="sidebar">
+                <!-- ПРОВОДНИК ФАЙЛОВ -->
+                <div class="file-explorer">
+                    <div class="explorer-title">
+                        <i class="far fa-folder"></i>
+                        ENGLISH_DEBUG
+                    </div>
+                    <ul class="file-list">
+                        <li class="file-item active">
+                            <i class="far fa-file-code"></i>
+                            variables.js
+                        </li>
+                        <li class="file-item">
+                            <i class="far fa-file-code"></i>
+                            functions.js
+                        </li>
+                        <li class="file-item">
+                            <i class="far fa-file-code"></i>
+                            comments.js
+                        </li>
+                        <li class="file-item">
+                            <i class="far fa-file-code"></i>
+                            api.js
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- ПАНЕЛЬ ПРОБЛЕМ -->
+                <div class="problems-panel">
+                    <div class="explorer-title">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        Problems
+                    </div>
+                    <div class="problem-item">
+                        <span class="problem-line">Line 2:</span> Missing semicolon
+                    </div>
+                    <div class="problem-item">
+                        <span class="problem-line">Line 3:</span> Invalid number format
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ОСНОВНАЯ ОБЛАСТЬ -->
+            <div class="main-area">
+                
+                <!-- РЕДАКТОР КОДА -->
+                <div class="code-editor">
+                    <pre class="code-block"><span class="comment">// BUGGY CODE - Find and fix 2 errors</span>
+<span class="keyword">let</span> name = <span class="string">'John'</span>
+<span class="keyword">var</span> age = <span class="error">twenty five</span>;
+<span class="keyword">const</span> isProgrammer = <span class="keyword">true</span>
+
+<span class="comment">// Fix the syntax errors above</span>
+<span class="comment">// Remember: programmers write numbers differently</span></pre>
+                </div>
+                
+                <!-- ПАНЕЛЬ ИСПРАВЛЕНИЙ -->
+                <div class="fix-panel">
+                    <div class="fix-title">
+                        <i class="fas fa-wrench"></i>
+                        Fix the Bugs
+                    </div>
+                    
+                    <!-- БАГ 1 -->
+                    <div class="bug-item">
+                        <label class="bug-label">
+                            <i class="fas fa-bug" style="color: #f14c4c; margin-right: 8px;"></i>
+                            Bug 1: Line 2 - Missing semicolon
+                        </label>
+                        <select class="bug-select" id="fix1">
+                            <option value="">-- Select how to fix --</option>
+                            <option value="wrong">Remove this line completely</option>
+                            <option value="wrong">Add a comma (,) at the end</option>
+                            <option value="correct">Add a semicolon (;) at the end</option>
+                            <option value="wrong">Change 'let' to 'var'</option>
+                        </select>
+                    </div>
+                    
+                    <!-- БАГ 2 -->
+                    <div class="bug-item">
+                        <label class="bug-label">
+                            <i class="fas fa-bug" style="color: #f14c4c; margin-right: 8px;"></i>
+                            Bug 2: Line 3 - Wrong number format
+                        </label>
+                        <select class="bug-select" id="fix2">
+                            <option value="">-- Select how to fix --</option>
+                            <option value="wrong">"twenty-five" (with hyphen)</option>
+                            <option value="wrong">"twenty five" (as string)</option>
+                            <option value="correct">25 (just digits, no quotes)</option>
+                            <option value="wrong">'25' (as string with quotes)</option>
+                        </select>
+                    </div>
+                    
+                    <!-- КНОПКА DEBUG -->
+                    <button class="debug-button" id="debug-btn">
+                        <i class="fas fa-play"></i>
+                        RUN DEBUG
+                    </button>
+                    
+                    <!-- ПАНЕЛЬ РЕЗУЛЬТАТА (СКРЫТА В НАЧАЛЕ) -->
+                    <div class="result-panel hidden" id="result-panel">
+                        <div class="success-message">
+                            <div class="success-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <h2 class="success-title">Debug Successful!</h2>
+                            <p style="color: #aaa; margin-bottom: 20px;">
+                                ✅ All bugs fixed! Here's the correct code:
+                            </p>
+                            
+                            <pre class="correct-code">let name = 'John';
+var age = 25;
+const isProgrammer = true;</pre>
+                            
+                            <!-- УРОК АНГЛИЙСКОГО -->
+                            <div class="lesson-panel">
+                                <h3 class="lesson-title">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    English Lesson Learned
+                                </h3>
+                                
+                                <p class="lesson-text">
+                                    <strong>Important Rule:</strong> In programming documentation and comments, 
+                                    numbers are <strong>ALWAYS</strong> written as digits (25), not words (twenty five).
+                                </p>
+                                
+                                <p class="lesson-text">
+                                    <strong>Why?</strong> Code is international. Developers from any country 
+                                    understand "25", but only English speakers understand "twenty five".
+                                </p>
+                                
+                                <div style="margin-top: 20px;">
+                                    <h4 style="color: #73c991; margin-bottom: 10px; font-size: 16px;">
+                                        <i class="fas fa-book"></i> New Vocabulary:
+                                    </h4>
+                                    <ul class="vocab-list">
+                                        <li class="vocab-item">
+                                            <strong>Debug</strong> = to find and fix errors in code
+                                        </li>
+                                        <li class="vocab-item">
+                                            <strong>Syntax</strong> = the rules of how to write code correctly
+                                        </li>
+                                        <li class="vocab-item">
+                                            <strong>Semicolon</strong> = ; (symbol that ends statements in many languages)
+                                        </li>
+                                        <li class="vocab-item">
+                                            <strong>Variable</strong> = a container for storing data
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- КНОПКА СЛЕДУЮЩЕГО УРОВНЯ -->
+                            <button class="next-button" id="next-level-btn">
+                                <i class="fas fa-arrow-right"></i>
+                                Continue to Level 2: Functions
+                            </button>
+                            
+                            <p style="color: #888; margin-top: 15px; font-size: 14px;">
+                                <i class="fas fa-lock"></i>
+                                Complete Level 1 first to unlock next levels
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- СТАТУС БАР -->
+        <div class="status-bar">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span>
+                    <i class="far fa-file-code"></i>
+                    variables.js
+                </span>
+                <span>JavaScript</span>
+                <span id="cursor-position">Ln 1, Col 1</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <span>UTF-8</span>
+                <span>CRLF</span>
+                <span id="file-size">100%</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript код игры -->
+    <script>
+        // Ждем полной загрузки страницы
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🎮 Debug English Game loaded successfully!');
+            
+            // НАХОДИМ ВСЕ НУЖНЫЕ ЭЛЕМЕНТЫ
+            const debugBtn = document.getElementById('debug-btn');
+            const nextLevelBtn = document.getElementById('next-level-btn');
+            const resultPanel = document.getElementById('result-panel');
+            const bugCountElement = document.getElementById('bug-count');
+            const bugCounter = document.getElementById('bug-counter');
+            const fix1 = document.getElementById('fix1');
+            const fix2 = document.getElementById('fix2');
+            const cursorPosition = document.getElementById('cursor-position');
+            
+            // ПРОВЕРЯЕМ ЧТО ВСЕ ЭЛЕМЕНТЫ НАЙДЕНЫ
+            if (!debugBtn) {
+                console.error('❌ Debug button not found!');
+                return;
+            }
+            
+            console.log('✅ All elements found:', {
+                debugBtn: !!debugBtn,
+                fix1: !!fix1,
+                fix2: !!fix2,
+                resultPanel: !!resultPanel
+            });
+            
+            // ПЕРЕМЕННЫЕ ИГРЫ
+            let bugsRemaining = 2;
+            let gameCompleted = false;
+            
+            // ФУНКЦИЯ ОБНОВЛЕНИЯ СЧЕТЧИКА БАГОВ
+            function updateBugCounter() {
+                if (bugCountElement) {
+                    bugCountElement.textContent = bugsRemaining;
+                    
+                    // Меняем цвет если багов нет
+                    if (bugsRemaining === 0) {
+                        bugCounter.style.background = '#73c991';
+                        bugCounter.innerHTML = '<i class="fas fa-check"></i> All bugs fixed';
+                    } else {
+                        bugCounter.style.background = '#f14c4c';
+                    }
+                }
+            }
+            
+            // ФУНКЦИЯ ИМИТАЦИИ ДВИЖЕНИЯ КУРСОРА (для реализма)
+            function simulateCursorMovement() {
+                let line = 1;
+                let col = 1;
+                
+                setInterval(() => {
+                    // Случайное движение курсора
+                    col += Math.floor(Math.random() * 4);
+                    if (col > 40) {
+                        col = 1;
+                        line++;
+                        if (line > 5) line = 1;
+                    }
+                    
+                    if (cursorPosition) {
+                        cursorPosition.textContent = `Ln ${line}, Col ${col}`;
+                    }
+                }, 800);
+            }
+            
+            // ФУНКЦИЯ ПРОВЕРКИ ОТВЕТОВ
+            function checkAnswers() {
+                const fix1Value = fix1.value;
+                const fix2Value = fix2.value;
+                
+                // ПРОВЕРКА 1: ВЫБРАНЫ ЛИ ВСЕ ОТВЕТЫ
+                if (!fix1Value || !fix2Value) {
+                    showNotification('Please select fixes for both bugs!', 'warning');
+                    return null;
+                }
+                
+                // ПРОВЕРКА 2: ПОДСЧЕТ ПРАВИЛЬНЫХ ОТВЕТОВ
+                let correct = 0;
+                
+                if (fix1Value === 'correct') correct++;
+                if (fix2Value === 'correct') correct++;
+                
+                return {
+                    correct: correct,
+                    total: 2,
+                    bugsLeft: 2 - correct
+                };
+            }
+            
+            // ФУНКЦИЯ ПОКАЗА УВЕДОМЛЕНИЯ
+            function showNotification(message, type = 'info') {
+                // Удаляем старое уведомление если есть
+                const oldNotification = document.querySelector('.notification');
+                if (oldNotification) oldNotification.remove();
+                
+                // Создаем новое уведомление
+                const notification = document.createElement('div');
+                notification.className = `notification notification-${type}`;
+                notification.textContent = message;
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    background: ${type === 'error' ? '#f14c4c' : type === 'success' ? '#73c991' : '#007acc'};
+                    color: white;
+                    padding: 15px 20px;
+                    border-radius: 6px;
+                    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+                    z-index: 10000;
+                    font-size: 14px;
+                    animation: slideIn 0.3s ease;
+                    max-width: 300px;
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Убираем через 3 секунды
+                setTimeout(() => {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+                
+                // Добавляем CSS анимации
+                if (!document.querySelector('#notification-styles')) {
+                    const style = document.createElement('style');
+                    style.id = 'notification-styles';
+                    style.textContent = `
+                        @keyframes slideIn {
+                            from { transform: translateX(100%); opacity: 0; }
+                            to { transform: translateX(0); opacity: 1; }
+                        }
+                        @keyframes slideOut {
+                            from { transform: translateX(0); opacity: 1; }
+                            to { transform: translateX(100%); opacity: 0; }
+                        }
+                    `;
+                    document.head.appendChild(style);
+                }
+            }
+            
+            // ФУНКЦИЯ ВИЗУАЛЬНОЙ ОБРАТНОЙ СВЯЗИ
+            function showVisualFeedback(fixElement, isCorrect) {
+                if (isCorrect) {
+                    fixElement.style.borderColor = '#73c991';
+                    fixElement.style.background = '#1e3a1e';
+                } else {
+                    fixElement.style.borderColor = '#f14c4c';
+                    fixElement.style.background = '#3c1e1e';
+                    
+                    // Анимация ошибки
+                    fixElement.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        fixElement.style.animation = '';
+                    }, 500);
+                }
+            }
+            
+            // ФУНКЦИЯ ЗВУКОВОГО ЭФФЕКТА
+            function playSound(type) {
+                try {
+                    // Создаем простой звук через Web Audio API
+                    const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                    const oscillator = audioContext.createOscillator();
+                    const gainNode = audioContext.createGain();
+                    
+                    oscillator.connect(gainNode);
+                    gainNode.connect(audioContext.destination);
+                    
+                    if (type === 'success') {
+                        oscillator.frequency.value = 800;
+                        oscillator.type = 'sine';
+                        gainNode.gain.value = 0.2;
+                    } else if (type === 'error') {
+                        oscillator.frequency.value = 400;
+                        oscillator.type = 'sawtooth';
+                        gainNode.gain.value = 0.1;
+                    } else if (type === 'click') {
+                        oscillator.frequency.value = 600;
+                        oscillator.type = 'square';
+                        gainNode.gain.value = 0.15;
+                    }
+                    
+                    oscillator.start();
+                    oscillator.stop(audioContext.currentTime + 0.3);
+                } catch (error) {
+                    console.log('Audio not supported:', error);
+                }
+            }
+            
+            // ОБРАБОТЧИК КЛИКА НА КНОПКУ DEBUG
+            debugBtn.addEventListener('click', function() {
+                console.log('🔧 Debug button clicked');
+                playSound('click');
+                
+                // ПРОВЕРЯЕМ ОТВЕТЫ
+                const result = checkAnswers();
+                if (!result) return;
+                
+                const { correct, total, bugsLeft } = result;
+                
+                // ОБНОВЛЯЕМ СЧЕТЧИК БАГОВ
+                bugsRemaining = bugsLeft;
+                updateBugCounter();
+                
+                // ВИЗУАЛЬНАЯ ОБРАТНАЯ СВЯЗЬ ДЛЯ КАЖДОГО ВЫБОРА
+                showVisualFeedback(fix1, fix1.value === 'correct');
+                showVisualFeedback(fix2, fix2.value === 'correct');
+                
+                // ЕСЛИ ВСЕ ПРАВИЛЬНО
+                if (correct === total) {
+                    console.log('✅ Level completed!');
+                    gameCompleted = true;
+                    
+                    // Меняем кнопку
+                    debugBtn.innerHTML = '<i class="fas fa-check"></i> ALL BUGS FIXED';
+                    debugBtn.style.background = '#73c991';
+                    debugBtn.disabled = true;
+                    
+                    // Проигрываем звук успеха
+                    playSound('success');
+                    
+                    // Показываем уведомление
+                    showNotification('🎉 Level completed! Loading results...', 'success');
+                    
+                    // Через 1 секунду показываем результат
+                    setTimeout(() => {
+                        resultPanel.classList.remove('hidden');
+                        resultPanel.scrollIntoView({ 
+                            behavior: 'smooth', 
+                            block: 'nearest' 
+                        });
+                        
+                        // Анимация появления
+                        resultPanel.style.animation = 'fadeIn 0.8s ease';
+                        
+                        // Добавляем CSS для анимации если нет
+                        if (!document.querySelector('#fade-animation')) {
+                            const style = document.createElement('style');
+                            style.id = 'fade-animation';
+                            style.textContent = `
+                                @keyframes fadeIn {
+                                    from { opacity: 0; transform: translateY(20px); }
+                                    to { opacity: 1; transform: translateY(0); }
+                                }
+                                @keyframes shake {
+                                    0%, 100% { transform: translateX(0); }
+                                    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                                    20%, 40%, 60%, 80% { transform: translateX(5px); }
+                                }
+                            `;
+                            document.head.appendChild(style);
+                        }
+                    }, 1000);
+                    
+                } else {
+                    // НЕ ВСЕ ПРАВИЛЬНО
+                    console.log(`❌ ${correct}/${total} correct`);
+                    
+                    // Анимация кнопки
+                    debugBtn.style.background = '#f14c4c';
+                    debugBtn.innerHTML = '<i class="fas fa-times"></i> TRY AGAIN';
+                    
+                    // Проигрываем звук ошибки
+                    playSound('error');
+                    
+                    // Показываем уведомление
+                    showNotification(`Found ${correct}/${total} correct fixes. ${bugsLeft} bug(s) remaining!`, 'error');
+                    
+                    // Возвращаем кнопку через 1.5 секунды
+                    setTimeout(() => {
+                        debugBtn.style.background = '#0e639c';
+                        debugBtn.innerHTML = '<i class="fas fa-play"></i> RUN DEBUG';
+                    }, 1500);
+                }
+            });
+            
+            // ОБРАБОТЧИК КНОПКИ СЛЕДУЮЩЕГО УРОВНЯ
+            if (nextLevelBtn) {
+                nextLevelBtn.addEventListener('click', function() {
+                    showNotification('Next level: Functions in English (Coming soon!)', 'info');
+                    
+                    // В реальном проекте здесь будет переход
+                    // window.location.href = 'https://ваш-сайт.tilda.ws/level2';
+                });
+            }
+            
+            // ОБРАБОТЧИКИ ДЛЯ ВЫПАДАЮЩИХ СПИСКОВ
+            [fix1, fix2].forEach(select => {
+                select.addEventListener('change', function() {
+                    // Сбрасываем визуальную обратную связь при изменении
+                    this.style.borderColor = '#555';
+                    this.style.background = '#3c3c3c';
+                    this.style.animation = '';
+                });
+            });
+            
+            // ИНИЦИАЛИЗАЦИЯ ИГРЫ
+            function initGame() {
+                console.log('🔄 Initializing game...');
+                
+                // Обновляем счетчик
+                updateBugCounter();
+                
+                // Запускаем имитацию курсора
+                simulateCursorMovement();
+                
+                // Показываем стартовое уведомление
+                setTimeout(() => {
+                    showNotification('Welcome! Select fixes for both bugs and click RUN DEBUG', 'info');
+                }, 1000);
+                
+                console.log('✅ Game initialized successfully');
+            }
+            
+            // ЗАПУСКАЕМ ИГРУ
+            initGame();
+            
+            // ДОБАВЛЯЕМ СООБЩЕНИЕ ДЛЯ РОДИТЕЛЬСКОГО ОКНА (если игра в iframe)
+            window.addEventListener('load', function() {
+                // Отправляем сообщение что игра загружена
+                if (window.parent !== window) {
+                    window.parent.postMessage({ 
+                        type: 'game_loaded',
+                        game: 'debug_english_level1',
+                        version: '1.0'
+                    }, '*');
+                }
+            });
+        });
+    </script>
+</body>
+</html>
